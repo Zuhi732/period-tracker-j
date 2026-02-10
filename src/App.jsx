@@ -5,6 +5,7 @@ import {
   FaAngry,
   FaBaby,
   FaBan,
+  FaBars,
   FaBookMedical,
   FaLeaf,
   FaSadTear,
@@ -14,37 +15,105 @@ import {
   FaTint,
   FaVenus,
 } from "react-icons/fa";
-import { Link, Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import {
+  Link,
+  Route,
+  BrowserRouter as Router,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 
-// --- 1. NAVBAR ---
-const Navbar = ({ theme }) => (
-  <nav
-    className={`p-4 shadow-md ${theme === "red" ? "bg-red-600" : "bg-pink-600"} text-white transition-colors duration-500 sticky top-0 z-50`}
-  >
-    <div className="container mx-auto flex justify-between items-center px-4">
-      <Link to="/" className="text-2xl font-bold flex items-center gap-2">
-        <FaVenus /> SheHealth
-      </Link>
-      <div className="flex gap-4 md:gap-6 text-sm font-medium items-center">
-        <Link to="/" className="hover:opacity-80 transition hidden md:block">
-          Home
-        </Link>
-        <Link to="/tracker" className="hover:opacity-80 transition">
-          Tracker
-        </Link>
-        <Link to="/ovulation" className="hover:opacity-80 transition">
-          Ovulation
-        </Link>
+// --- 1. NEW PREMIUM NAVBAR (Mobile Optimized) ---
+const Navbar = ({ theme }) => {
+  const [isOpen, setIsOpen] = useState(false); // মোবাইল মেনু খোলা/বন্ধের জন্য স্টেট
+  const location = useLocation(); // রাউট চেঞ্জ হলে মেনু বন্ধ করার জন্য
+
+  // পেজ চেঞ্জ হলে মোবাইল মেনু অটোমেটিক বন্ধ হবে
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location]);
+
+  // মেনু লিংকগুলোর স্টাইল
+  const mobileLinkStyle =
+    "text-4xl font-bold text-white hover:text-pink-200 transition duration-300";
+
+  return (
+    <nav
+      className={`p-4 shadow-md ${theme === "red" ? "bg-red-600" : "bg-pink-600"} text-white transition-colors duration-500 sticky top-0 z-50`}
+    >
+      <div className="container mx-auto flex justify-between items-center px-4 relative z-50">
+        {/* Logo */}
         <Link
-          to="/tips"
-          className="hover:opacity-80 transition bg-white/20 px-3 py-1 rounded-full border border-white/30"
+          to="/"
+          className="text-2xl font-bold flex items-center gap-2 z-50"
         >
-          Health Tips
+          <FaVenus /> SheHealth
         </Link>
+
+        {/* --- Desktop Menu (বড় স্ক্রিনে দেখাবে) --- */}
+        <div className="hidden md:flex gap-6 text-sm font-medium items-center">
+          <Link to="/" className="hover:opacity-80 transition">
+            Home
+          </Link>
+          <Link to="/tracker" className="hover:opacity-80 transition">
+            Tracker
+          </Link>
+          <Link to="/ovulation" className="hover:opacity-80 transition">
+            Ovulation
+          </Link>
+          <Link
+            to="/tips"
+            className="hover:opacity-80 transition bg-white/20 px-3 py-1 rounded-full border border-white/30"
+          >
+            Health Tips
+          </Link>
+        </div>
+
+        {/* --- Mobile Menu Button (হ্যামবার্গার আইকন) --- */}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="md:hidden text-3xl focus:outline-none z-50 relative"
+        >
+          {isOpen ? <FaTimes /> : <FaBars />}
+        </button>
       </div>
-    </div>
-  </nav>
-);
+
+      {/* --- FULL SCREEN MOBILE OVERLAY MENU --- */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className={`fixed inset-0 z-40 flex flex-col items-center justify-center ${theme === "red" ? "bg-red-700/95" : "bg-pink-700/95"} backdrop-blur-lg md:hidden`}
+          >
+            {/* Background Design Element (Optional Circle) */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+
+            <div className="flex flex-col items-center gap-10 relative z-50">
+              <Link to="/" className={mobileLinkStyle}>
+                Home
+              </Link>
+              <Link to="/tracker" className={mobileLinkStyle}>
+                Tracker
+              </Link>
+              <Link to="/ovulation" className={mobileLinkStyle}>
+                Ovulation
+              </Link>
+              <Link
+                to="/tips"
+                className={`${mobileLinkStyle} bg-white/20 px-6 py-2 rounded-full`}
+              >
+                Health Tips
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+};
 
 // --- 2. HOME PAGE ---
 const Home = () => (
@@ -53,7 +122,7 @@ const Home = () => (
     animate={{ opacity: 1 }}
     className="flex flex-col items-center justify-center min-h-[80vh] text-center p-6 bg-gradient-to-b from-transparent to-pink-100/50"
   >
-    <div className="bg-white/30 backdrop-blur-md p-10 rounded-3xl border border-white/40 shadow-xl max-w-3xl">
+    <div className="bg-white/30 backdrop-blur-md p-10 rounded-3xl border border-white/40 shadow-xl max-w-3xl mt-10">
       <h1 className="text-4xl md:text-6xl font-bold text-gray-800 mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-600 to-purple-600">
         আপনার স্বাস্থ্য, আপনার হাতে
       </h1>
@@ -128,7 +197,7 @@ const HealthTips = () => {
 
   return (
     <div className="container mx-auto p-6 max-w-5xl relative">
-      <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">
+      <h2 className="text-3xl font-bold text-center text-gray-800 mb-2 mt-8">
         Health & Wellness Tips
       </h2>
       <p className="text-center text-gray-500 mb-10">
@@ -164,7 +233,7 @@ const HealthTips = () => {
         ))}
       </div>
 
-      {/* --- POPUP MODAL (নতুন ফিচার) --- */}
+      {/* POPUP MODAL */}
       <AnimatePresence>
         {selectedId && (
           <div
@@ -178,7 +247,7 @@ const HealthTips = () => {
                   layoutId={selectedId}
                   key={item.id}
                   className="bg-white w-full max-w-lg p-8 rounded-2xl shadow-2xl relative"
-                  onClick={(e) => e.stopPropagation()} // পপআপের ভেতরে ক্লিক করলে যেন বন্ধ না হয়
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     onClick={() => setSelectedId(null)}
@@ -211,7 +280,6 @@ const HealthTips = () => {
                     </button>
                   </div>
 
-                  {/* Ad inside Popup */}
                   <div className="mt-4 h-16 bg-gray-100 border border-dashed border-gray-300 rounded flex items-center justify-center text-xs text-gray-400">
                     Popup Ad Banner
                   </div>
